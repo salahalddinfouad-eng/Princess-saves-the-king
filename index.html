@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأميرة التي أنقذت الملك - حنين وصلوح</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #030305;
+            font-family: 'Cairo', 'Amiri', serif;
+            color: #f3f3f3;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #game-app {
+            width: 950px;
+            height: 650px;
+            background: #0f1016;
+            position: relative;
+            box-shadow: 0 0 70px rgba(212, 175, 55, 0.45);
+            border: 3px solid #d4af37;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            background: radial-gradient(circle, #1a1c29 0%, #050508 100%);
+            transition: opacity 0.8s ease-in-out;
+            z-index: 10;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        h1 {
+            font-family: 'Amiri', serif;
+            color: #d4af37;
+            font-size: 3.2rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 25px rgba(212, 175, 55, 0.7);
+        }
+
+        p {
+            font-size: 1.35rem;
+            line-height: 1.8;
+            color: #e0e0e0;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #d4af37, #aa8c2c);
+            color: #0b0b10;
+            border: none;
+            padding: 15px 45px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            font-family: 'Cairo', sans-serif;
+            border-radius: 35px;
+            cursor: pointer;
+            box-shadow: 0 4px 25px rgba(212, 175, 55, 0.6);
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.08);
+            background: linear-gradient(45deg, #ffd700, #d4af37);
+        }
+
+        #play-area {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: none;
+            overflow: hidden;
+        }
+
+        .hud {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid #d4af37;
+            padding: 8px 25px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            color: #ffd700;
+            z-index: 5;
+        }
+
+        #game-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        #dialog-box {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+            right: 25px;
+            background: rgba(11, 11, 16, 0.96);
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            padding: 25px;
+            z-index: 10;
+            display: none;
+            box-shadow: 0 0 30px rgba(0,0,0,0.9);
+            text-align: center;
+        }
+
+        #dialog-text {
+            font-size: 1.4rem;
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-family: 'Amiri', serif;
+        }
+
+        .photo-container {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 15px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ending-photo {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 3px solid #d4af37;
+            object-fit: cover;
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.7);
+        }
+
+        .poetry-box {
+            max-height: 280px;
+            overflow-y: auto;
+            padding: 5px 20px;
+            text-align: center;
+        }
+
+        .poetry-box p {
+            margin-bottom: 10px;
+            font-size: 1.15rem;
+            color: #ffd700;
+            font-family: 'Amiri', serif;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-app">
+        <!-- شاشة البداية للتطبيق -->
+        <div id="start-screen" class="screen">
+            <h1>الأميرة التي أنقذت الملك</h1>
+            <p>سقط الملك (صلوح) أسيراً في قبضة الأعداء داخل القلعة... لكن الأميرة حنين رفضت الاستسلام وانطلقت لإنقاذه عبر العوالم الأربعة!</p>
+            <button class="btn" onclick="startAppGame()">بدء اللعبة 🎮</button>
+            <p style="font-size: 1rem; color: #888; margin-top: 25px;">تحكم بحنين عبر مفاتيح الأسهم أو WASD واقضِ على الأعداء للوصول إلى صلوح وإنقاذه</p>
+        </div>
+
+        <!-- ساحة اللعبة التفاعلية -->
+        <div id="play-area">
+            <div class="hud" id="world-hud">المرحلة: <span id="stage-name">الغابة الساحرة 🌳</span> | الأعداء: <span id="enemy-count">0</span> / 3</div>
+            <canvas id="game-canvas"></canvas>
+            
+            <div id="dialog-box">
+                <div id="dialog-text">النص هنا...</div>
+                <button class="btn" style="padding: 6px 35px; font-size: 1.1rem;" onclick="advanceStage()">المرحلة التالية</button>
+            </div>
+        </div>
+
+        <!-- شاشة النهاية والإنقاذ العاطفية -->
+        <div id="ending-screen" class="screen hidden" style="background: #050508; padding: 25px;">
+            <div class="photo-container">
+                <img src="image_fb6365.jpg" class="ending-photo" alt="حنين">
+                <img src="image_fb6362.jpg" class="ending-photo" alt="صلوح">
+            </div>
+            <div class="poetry-box">
+                <p style="color: #fff; font-weight: bold; font-size: 1.25rem;">"لقد حطمتِ القيود وهزمتِ الأعداء لتصلِ إليّ..."</p>
+                <p style="color: #fff; font-weight: bold; font-size: 1.25rem; margin-bottom: 15px;">"لكن الحقيقة يا أميرتي... أنكِ أنقذتِ قلبي."</p>
+                <hr style="border: 0; border-top: 1px solid #d4af37; margin: 10px auto; width: 60%;">
+                <p>🥹</p>
+                <p>كل العيون عيون... إلا عيونج... بحر... وأنا الغريق.</p>
+                <p>وستبقين في عيوني طفلتي... وأميرتي... وحبيبتي... وأختي... وزوجتي.</p>
+                <p>وسأبقى أغار عليكي بقلبٍ لا يعشق... غيرك.</p>
+                <p>أنتي أغلى ما أملك.</p>
+                <br>
+                <p style="color: #ffffff; font-weight: bold; font-size: 1.2rem;">من صلوح... إلى أميرته حنين ❤️</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx = null;
+        let musicStarted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playBackgroundMelody() {
+            if (musicStarted || !audioCtx) return;
+            musicStarted = true;
+            const notes = [261.63, 329.63, 392.00, 523.25, 440.00, 349.23, 392.00]; 
+            let idx = 0;
+            setInterval(() => {
+                if (!musicStarted) return;
+                try {
+                    let osc = audioCtx.createOscillator();
+                    let gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = notes[idx];
+                    idx = (idx + 1) % notes.length;
+                    gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 3.0);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 3.0);
+                } catch (e) {}
+            }, 3500);
+        }
+
+        let currentStage = 0; // 0: Forest, 1: Snow, 2: Desert, 3: Castle Hostage
+        let enemiesDefeated = 0;
+
+        const stages = [
+            { name: "الغابة الساحرة 🌳", bg: "#102210", color: "#2e7d32" },
+            { name: "عالم الثلج ❄️", bg: "#0d1b2a", color: "#415a77" },
+            { name: "الصحراء القديمة 🏜️", bg: "#2c1d0c", color: "#b08968" },
+            { name: "قلعة الأسرار 🏰", bg: "#1f0f1f", color: "#5c1d5c" }
+        ];
+
+        let canvas, ctx;
+        let player = { x: 100, y: 300, speed: 5 };
+        let enemies = [];
+        let keys = {};
+
+        let haneenImg = new Image();
+        haneenImg.src = 'image_fb6365.jpg';
+
+        let saloohImg = new Image();
+        saloohImg.src = 'image_fb6362.jpg';
+
+        function startAppGame() {
+            initAudio();
+            playBackgroundMelody();
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('play-area').style.display = 'block';
+
+            canvas = document.getElementById('game-canvas');
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+            ctx = canvas.getContext('2d');
+
+            window.addEventListener('keydown', e => keys[e.key] = true);
+            window.addEventListener('keyup', e => keys[e.key] = false);
+
+            spawnEnemies();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function spawnEnemies() {
+            enemies = [];
+            for (let i = 0; i < 3; i++) {
+                enemies.push({
+                    x: 450 + Math.random() * 380,
+                    y: 100 + Math.random() * 420,
+                    dx: (Math.random() - 0.5) * 2.5,
+                    dy: (Math.random() - 0.5) * 2.5,
+                    active: true
+                });
+            }
+        }
+
+        function gameLoop() {
+            if (document.getElementById('play-area').style.display === 'none') return;
+
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) player.y -= player.speed;
+            if (keys['ArrowDown'] || keys['s'] || keys['S']) player.y += player.speed;
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) player.x -= player.speed;
+            if (keys['ArrowRight'] || keys['d'] || keys['D']) player.x += player.speed;
+
+            player.x = Math.max(30, Math.min(canvas.width - 60, player.x));
+            player.y = Math.max(40, Math.min(canvas.height - 80, player.y));
+
+            let allCleared = true;
+            enemies.forEach(en => {
+                if (en.active) {
+                    allCleared = false;
+                    en.x += en.dx;
+                    en.y += en.dy;
+                    if (en.x < 50 || en.x > canvas.width - 50) en.dx *= -1;
+                    if (en.y < 50 || en.y > canvas.height - 50) en.dy *= -1;
+
+                    let d = Math.hypot(player.x - en.x, player.y - en.y);
+                    if (d < 50) {
+                        en.active = false;
+                        enemiesDefeated++;
+                        document.getElementById('enemy-count').innerText = enemiesDefeated;
+                    }
+                }
+            });
+
+            if (allCleared && currentStage < 3) {
+                showStageCompleteDialog();
+            } else if (allCleared && currentStage === 3) {
+                triggerHostageRescueScene();
+            }
+
+            renderFrame();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function renderFrame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Background
+            ctx.fillStyle = stages[currentStage].bg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Ambient details
+            ctx.fillStyle = stages[currentStage].color;
+            for (let i = 0; i < 4; i++) {
+                ctx.beginPath();
+                ctx.arc((i * 200 + Date.now() * 0.04) % canvas.width, (i * 120) % canvas.height, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Draw Enemies
+            enemies.forEach(en => {
+                if (en.active) {
+                    ctx.fillStyle = '#b71c1c';
+                    ctx.beginPath();
+                    ctx.arc(en.x + 20, en.y + 20, 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffeb3b';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    // Eyes
+                    ctx.fillStyle = '#ffeb3b';
+                    ctx.fillRect(en.x + 10, en.y + 12, 5, 5);
+                    ctx.fillRect(en.x + 25, en.y + 12, 5, 5);
+                }
+            });
+
+            // If final stage, render Salooh as a hostage tied up with ropes!
+            if (currentStage === 3) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(760, 300, 28, 0, Math.PI * 2);
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#e91e63';
+                ctx.stroke();
+                ctx.clip();
+                ctx.drawImage(saloohImg, 732, 272, 56, 56);
+                ctx.restore();
+
+                ctx.fillStyle = '#ffd700';
+                ctx.font = 'bold 15px Cairo';
+                ctx.fillText('🔒 صلوح (الملك الأسير)', 700, 245);
+            }
+
+            // Draw Princess Haneen with her real face avatar
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(player.x + 24, player.y + 24, 24, 0, Math.PI * 2);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#ffd700';
+            ctx.stroke();
+            ctx.clip();
+            ctx.drawImage(haneenImg, player.x, player.y, 48, 48);
+            ctx.restore();
+        }
+
+        function showStageCompleteDialog() {
+            let msg = currentStage === 2 ? "لقد حطمتِ كل العوائق وأنتِ الآن أمام باب قلعة الأعداء... صلوح محتجز في الداخل!" : "أحسنتِ يا أميرتي! لقد تخلصتِ من أعداء هذه المرحلة.";
+            document.getElementById('dialog-text').innerText = msg;
+            document.getElementById('dialog-box').style.display = 'block';
+        }
+
+        function advanceStage() {
+            document.getElementById('dialog-box').style.display = 'none';
+            currentStage++;
+
+            if (currentStage < 4) {
+                enemiesDefeated = 0;
+                document.getElementById('enemy-count').innerText = enemiesDefeated;
+                document.getElementById('world-hud').innerHTML = `المرحلة: <span id="stage-name">${stages[currentStage].name}</span> | الأعداء: <span id="enemy-count">0</span> / 3`;
+                spawnEnemies();
+            }
+        }
+
+        function triggerHostageRescueScene() {
+            document.getElementById('play-area').style.display = 'none';
+            document.getElementById('ending-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
